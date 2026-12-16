@@ -26,8 +26,8 @@ const tasksSchema=new mongoose.Schema({
     },
     status  :{
         type:String,
-        enum:['pending','accepted','rejected'],
-        default:'pending',
+        enum:['في انتظار القبول او الرفض',"تم الإرسال","لم ترسل",'تم القبول','مرفوض'],
+        default:"لم ترسل",
     },
     sent  :{
         type:Boolean,
@@ -39,14 +39,19 @@ const tasksSchema=new mongoose.Schema({
     },
     userId:{
         type:mongoose.Schema.Types.ObjectId,
-        required:true,
         ref:'User',
     },
+    registration_date:{
+        type:String,
+        required:true,
+        default:()=>new Date().toISOString().slice(0,10),
+    }
     //exec for each task - working hour - each employee have total execution time 
 },{
     timestamps:true,
 })
 
 
+tasksSchema.index({userId:1});
 const Tasks = mongoose.model("Tasks", tasksSchema);
 module.exports=Tasks;

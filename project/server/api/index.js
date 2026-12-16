@@ -36,6 +36,9 @@ async function connect() {
 }
 
 module.exports = async (req, res) => {
+  if (req.url && req.url.split('?')[0].endsWith('/health')) {
+    return res.status(200).json({ status: 'ok', node: process.version, dbConfigured: !!process.env.DB_URI });
+  }
   if (state.bootError) {
     return res.status(500).json({
       boot: String((state.bootError && state.bootError.stack) || state.bootError).slice(0, 800),

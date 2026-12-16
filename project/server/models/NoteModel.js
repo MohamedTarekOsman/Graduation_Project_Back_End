@@ -3,8 +3,9 @@ const mongoose=require('mongoose')
 
 const noteSchema=new mongoose.Schema({
     user_id :{
-        type:Number,
-        required:[true,"user_id is required"]
+        type:mongoose.Schema.Types.ObjectId,
+        required:[true,"user_id is required"],
+        ref:'User'
     },
     content  :{
         type:String,

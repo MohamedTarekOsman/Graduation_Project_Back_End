@@ -56,9 +56,7 @@ const updateUserValidator = (req, res, next) => {
             'string.min': 'name must be at least 2 characters long.',
             'string.max': 'name cannot exceed 32 characters.',
             }),
-        password:Joi.string().email().messages({
-            'email.base': 'invalid email format',
-            }),
+        password:Joi.string().min(8).max(50),
     });
     const options = {
         abortEarly: false, // include all errors

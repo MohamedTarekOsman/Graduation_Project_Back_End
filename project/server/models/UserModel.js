@@ -10,7 +10,7 @@ const userSchema=new mongoose.Schema({
     password :{
         type:String,
         required:[true,"password is required"],
-        maxlength:[50,"Too Long password"],
+        maxlength:[128,"Too Long password"],
     },
     role :{
         type:String,
@@ -18,6 +18,7 @@ const userSchema=new mongoose.Schema({
         maxlength:[10,"Too Long role"],
         required:[true,"role is required"],
     },
+    passwordChangedAt: Date,
     reviewed  :{
         type:Boolean,
         default:false,

@@ -2,47 +2,47 @@ const mongoose=require('mongoose')
 
 
 const employeeLastJobSchema=new mongoose.Schema({
-    code   :{
+    code:{
         type:String,
-        maxlength:[255,"Too Long code "],
-        required:[true,"code is required"]
+        required:true,
     },
-    date    :{
+    department:{
         type:String,
-        maxlength:[255,"Too Long date "],
+        maxlength:[255,"Too Long department"],
+        required:true,
     },
-    company_name    :{
+    subject:{
         type:String,
-        maxlength:[255,"Too Long company_name "],
+        required:true,
     },
-    commission_name    :{
+    info:{
         type:String,
-        maxlength:[255,"Too Long commission_name "],
+        maxlength:[255,"Too Long info"],
     },
-    subject    :{
+    notes:{
         type:String,
-        maxlength:[255,"Too Long subject "],
     },
-    transfers    :{
-        type:Number,
-    },
-    last_transfers    :{
+    status  :{
         type:String,
-        maxlength:[255,"Too Long last_transfers "],
+        enum:['في انتظار القبول او الرفض',"تم الإرسال","لم ترسل",'تم القبول','مرفوض'],
+        default:"لم ترسل",
     },
-    employee_name    :{
-        type:String,
-        maxlength:[255,"Too Long employee_name "],
-    },
-    employee_username    :{
-        type:String,
-        maxlength:[255,"Too Long employee_username "],
-    },
-    notification_is_sent    :{
+    sent  :{
         type:Boolean,
         default:false,
     },
-   
+    completed  :{
+        type:String,
+        default:false,
+    },
+    userId:{
+        type:mongoose.Schema.Types.ObjectId,
+        ref:'User',
+    },
+    report:{
+        type:String,
+        required:true,
+    }
 },{
     timestamps:true,
 })

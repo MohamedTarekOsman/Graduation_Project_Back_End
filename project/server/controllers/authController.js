@@ -4,22 +4,26 @@ const jwt=require('jsonwebtoken')
 const bcrypt =require("bcryptjs");
 
 
-const signUp=asyncHandler(async(req,res,next)=>{
-    //create a new user
-    const user=await User.create(req.body)
+const publicUser = (user) => {
+    const { password, __v, ...profile } = user.toObject();
+    return profile;
+};
 
-    //generate Token
-    const token=jwt.sign({userId:user._id},process.env.JWT_SECRET_KEY,{
-        expiresIn:process.env.JWT_EXPIRE_TIME,
-    });
-
-
-    res.status(201).json({data:user,token});
-})
+const signUp=asyncHandler(async(req,res)=>{
+    const {username,password,role,first_name,last_name} = req.body;
+    if (typeof username !== 'string' || username.trim().length < 3 || typeof password !== 'string' || password.length < 8 || password.length > 50) {
+        return res.status(400).json({error:'Enter a valid username and password'});
+    }
+    const user=await User.create({username:username.trim(),password,role,first_name,last_name});
+    res.status(201).json({data:publicUser(user)});
+});
 
 const logIn=asyncHandler(async(req,res,next)=>{
     //check if user already exists in database
-    const user=await User.findOne({username:req.body.username})
+    if (typeof req.body.username !== 'string' || typeof req.body.password !== 'string') {
+        return res.status(400).json({error:'Enter username and password'});
+    }
+    const user=await User.findOne({username:req.body.username.trim()})
     if(!user||!(await bcrypt.compare(req.body.password,user.password))){
         return res.status(401).json({error:"username or passsowrd not correct"});
     }
@@ -29,7 +33,7 @@ const logIn=asyncHandler(async(req,res,next)=>{
         expiresIn:process.env.JWT_EXPIRE_TIME,
     });
 
-    return res.status(201).json({data:user,token});
+    return res.status(201).json({data:publicUser(user),token});
 })
 
 //@desc     make sure user is loged in
@@ -44,10 +48,12 @@ const protect=asyncHandler(async(req,res,next)=>{
     }
 
     //(2)verify token (no change happen | expiration date)
-    const decoded= jwt.verify(token,process.env.JWT_SECRET_KEY)
+    let decoded;
+    try { decoded = jwt.verify(token,process.env.JWT_SECRET_KEY); }
+    catch (_) { return res.status(401).json({error:'Session expired or invalid'}); }
 
     //(3)check if user exists
-    const currentUser=await User.findById(decoded.userId);
+    const currentUser=await User.findById(decoded.userId).select('role username passwordChangedAt').lean();
     if(!currentUser){
         return res.status(401).json({error:"the user that belongs to this token doesn't exist"})
     }

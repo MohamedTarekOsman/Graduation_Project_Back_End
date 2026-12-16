@@ -5,6 +5,8 @@ const { protect, allowedTo } = require('../controllers/authController');
 const Tasks = require('../models/TasksModel');
 const Reports = require('../models/EmployeeLastJobModel');
 const Notes = require('../models/NoteModel');
+const Wallet = require('../models/WalletModel');
+const {performance} = require('node:perf_hooks');
 
 const Attendance = mongoose.model('Attendance', new mongoose.Schema({
   userId: { type: mongoose.Schema.Types.ObjectId, required: true, ref: 'User' },
@@ -36,6 +38,18 @@ const assignedStatuses = [assigned, rejected, 'pending', 'rejected'];
 
 task.get('/', run(async (req, res) => {
   res.json({data: (await Tasks.find(workerScope(req)).lean()).map(normalizedTask)});
+}));
+task.get('/dashboard/overview', run(async (req,res) => {
+  const start = performance.now();
+  const admin = req.user.role === 'admin';
+  const [tasks,notes,userCount,wallet] = await Promise.all([
+    Tasks.find(workerScope(req)).lean(),
+    Notes.find({user_id:req.user._id}).lean(),
+    admin ? mongoose.model('User').countDocuments() : null,
+    admin ? Wallet.aggregate([{$group:{_id:null,total:{$sum:'$amount_received_from_customer'}}}]) : null,
+  ]);
+  res.append('Server-Timing', `dashboard_query;dur=${(performance.now()-start).toFixed(1)}`);
+  res.json({data:{tasks:tasks.map(normalizedTask),notes,...(admin ? {userCount,walletTotal:wallet[0]?.total || 0} : {})}});
 }));
 task.post('/', management, run(async (req, res) => {
   const result = await Tasks.create(fields(req.body, taskFields));
